@@ -1,0 +1,35 @@
+# Template de referência para configuração pessoal do lstk (perfil Local).
+# ATENÇÃO:
+#   1. NÃO gere ou sobrescreva a config pessoal do lstk sem autorização explícita.
+#   2. Localize o arquivo ativo com 'lstk config path' e confirme a versão com 'lstk --version'.
+#   3. Apenas UM bloco [[containers]] pode estar ativo por vez no lstk.
+#   4. NÃO monte /var/run/docker.sock manualmente (o lstk já gerencia esse mount).
+#   5. NUNCA versione senhas de proxy ou LOCALSTACK_AUTH_TOKEN no Git.
+
+[[containers]]
+type = "aws"
+tag  = "{{LOCALSTACK_TAG_DEFAULT}}"            # Ignorado pelo lstk se 'image' já trouxer :tag
+port = "{{LOCALSTACK_PORT:-4566}}"
+container_name = "LocalStack-CLI"
+image = "{{LOCALSTACK_IMAGE_DEFAULT}}"         # Sem :tag para respeitar o campo 'tag' acima
+env = ["local"]
+
+volumes = [
+  # Monte apenas caminhos necessários (use ~ em vez de caminhos absolutos pessoais):
+  "~/.aws/ca_bundle.crt:/usr/local/share/ca-certificates/ca_bundle.crt:ro",
+]
+
+[env.local]
+LOCALSTACK_APP_INSPECTOR = "1"
+PERSISTENCE = "1"
+SERVICES = "{{DETECTED_SERVICES}}"
+NO_PROXY = "localhost,127.0.0.1"
+no_proxy = "localhost,127.0.0.1"
+
+# Correspondência exata com o volume de CA montado acima:
+REQUESTS_CA_BUNDLE = "/usr/local/share/ca-certificates/ca_bundle.crt"
+CURL_CA_BUNDLE = "/usr/local/share/ca-certificates/ca_bundle.crt"
+SSL_CERT_FILE = "/usr/local/share/ca-certificates/ca_bundle.crt"
+
+# Preencha apenas no arquivo pessoal de 'lstk config path' (ou exporte na sessão):
+# https_proxy = "http://<USUARIO>:<SENHA_URL_ENCODED>@proxynew.itau:8080"

@@ -1,0 +1,6 @@
+{
+  "name": "LocalStack Skill Architect - Multi-Stack Local AWS",
+  "description": "Architect and generator of AI Agent SKILL.md specifications and automated configurations for running .NET, Java, Go, and Python applications with LocalStack locally.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

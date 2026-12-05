@@ -1,0 +1,37 @@
+# Template: docker-compose.deps.local.yml
+# Use quando o LocalStack já for gerenciado pelo lstk e o projeto precisar
+# apenas de dependências externas locais (ex.: PostgreSQL, Redis).
+# NÃO declare uma segunda instância do LocalStack neste arquivo.
+# Em paradas normais use 'docker compose -f docker-compose.deps.local.yml stop' (sem -v) para preservar dados.
+
+services:
+  postgres:
+    container_name: "${POSTGRES_DOCKER_NAME:-postgres-local}"
+    image: "${POSTGRES_IMAGE:-postgres:16-alpine}"
+    ports:
+      - "127.0.0.1:${LOCAL_PG_PORT:-5432}:5432"
+    environment:
+      # Mantenha exatamente sincronizado com o contrato de Secret/SSM no LocalStack
+      - POSTGRES_USER=${LOCAL_PG_USER:-{{PG_USER}}}
+      - POSTGRES_PASSWORD=${LOCAL_PG_PASSWORD:-{{PG_PASSWORD}}}
+      - POSTGRES_DB=${LOCAL_PG_DB:-{{PG_DB}}}
+    volumes:
+      - postgres_local_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LOCAL_PG_USER:-{{PG_USER}}} -d ${LOCAL_PG_DB:-{{PG_DB}}}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Opcional: inclua apenas se a aplicação usar Redis localmente
+  # redis:
+  #   container_name: "${REDIS_DOCKER_NAME:-redis-local}"
+  #   image: "${REDIS_IMAGE:-redis:7-alpine}"
+  #   ports:
+  #     - "127.0.0.1:${LOCAL_REDIS_PORT:-6379}:6379"
+  #   volumes:
+  #     - redis_local_data:/data
+
+volumes:
+  postgres_local_data:
+  # redis_local_data:
